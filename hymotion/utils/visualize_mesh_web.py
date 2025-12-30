@@ -137,6 +137,20 @@ def get_output_dir(sub_path: str = "") -> str:
     return safe_path_join(output_base, *parts)
 
 
+def resolve_base_dir(folder_name: str) -> str:
+    """
+    Resolve the directory that stores visualization artifacts.
+
+    If `folder_name` is an absolute path (e.g. a temp dir like `/tmp/...`),
+    use it directly. Otherwise, treat it as a repo-root-relative subpath
+    (original behavior).
+    """
+    if folder_name and os.path.isabs(folder_name):
+        return os.path.realpath(folder_name)
+    folder_name = sanitize_folder_name(folder_name)
+    return get_output_dir(folder_name)
+
+
 def save_visualization_data(
     output: Dict[str, Union[Tensor, list[str]]],
     text: str,
@@ -216,10 +230,9 @@ def save_visualization_data(
 def get_cached_captions(folder_name: str, file_name: str) -> List[dict]:
     """read _meta.json to get text"""
 
-    folder_name = sanitize_folder_name(folder_name)
     file_name = sanitize_filename(file_name)
 
-    base_dir = get_output_dir(folder_name)
+    base_dir = resolve_base_dir(folder_name)
     # try to add suffix or find
     meta_path = safe_path_join(base_dir, f"{file_name}_meta.json")
 
@@ -261,10 +274,9 @@ def get_cached_smpl_frames(folder_name: str, file_name: str) -> List[list]:
     1. if file_name is the base name, load all samples
     2. if file_name is a specific sample name, only load that sample
     """
-    folder_name = sanitize_folder_name(folder_name)
     file_name = sanitize_filename(file_name)
 
-    base_dir = get_output_dir(folder_name)
+    base_dir = resolve_base_dir(folder_name)
 
     npz_direct_path = safe_path_join(base_dir, f"{file_name}.npz")
     meta_path = safe_path_join(base_dir, f"{file_name}_meta.json")
