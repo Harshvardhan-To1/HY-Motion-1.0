@@ -399,7 +399,6 @@ class T2MRuntime:
         smpl_data_list = visualization_data["smpl_data"]
 
         unique_id = str(uuid.uuid4())[:8]
-        text = visualization_data["text"]
         timestamp = visualization_data["timestamp"]
         for bb in range(len(smpl_data_list)):
             smpl_data = smpl_data_list[bb]
@@ -412,9 +411,5 @@ class T2MRuntime:
             if success:
                 fbx_files.append(fbx_path)
                 print(f"\t>>> FBX file generated: {fbx_path}")
-                txt_path = fbx_path.replace(".fbx", ".txt")
-                with open(txt_path, "w", encoding="utf-8") as f:
-                    f.write(text)
-                fbx_files.append(txt_path)
 
         return fbx_files
